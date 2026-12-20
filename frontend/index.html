@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuietCart — Buy together. Reveal nothing.</title>
+<meta name="description" content="QuietCart is confidential group bulk buying: encrypted quantities and budgets, public price tiers, and net settlement in cUSDCMock on BSC testnet.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='88' height='88' rx='22' fill='%23ffd200' stroke='%23111111' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23111111'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the demo</a>
+
+<div class="demo-bar" role="note">
+  <strong>Demo mode — simulated.</strong>
+  <span>Encryption, tier computation and settlement on this page are simulated in your browser. No wallet is required, no funds move, and no transaction is sent.</span>
+</div>
+
+<header class="nav wrap">
+  <a class="brand" href="#top" aria-label="QuietCart home">
+    <span class="brand-mark" aria-hidden="true"><span></span></span>
+    QuietCart
+  </a>
+  <nav class="nav-links" aria-label="Page">
+    <a href="#demo">Demo</a>
+    <a href="#tiers">Tiers</a>
+    <a href="#privacy">Privacy model</a>
+    <a href="#limits">Limits</a>
+  </nav>
+  <button class="btn btn-ghost btn-wallet" id="walletBtn" type="button">Connect wallet</button>
+</header>
+
+<main id="top">
+  <!-- ── Hero ─────────────────────────────────────────────── -->
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">Confidential group bulk buying · BSC testnet · Zama FHE</p>
+      <h1>Buy together.<br><em>Reveal nothing.</em></h1>
+      <p class="lede">
+        Small shops get wholesale prices only by buying as a group — but the group is made of
+        competitors. QuietCart lets every member submit an <strong>encrypted quantity</strong> and an
+        <strong>encrypted maximum budget</strong>, computes the price tier under encryption, and settles
+        only the net. Nobody sees what you ordered, or what you could have paid.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#demo">Run the 3-click demo</a>
+        <a class="btn btn-ghost" href="#privacy">Who sees what</a>
+      </div>
+      <ul class="hero-stats" aria-label="Round summary">
+        <li><strong>5</strong><span>shops in this round</span></li>
+        <li><strong>3</strong><span>public price tiers</span></li>
+        <li><strong>1</strong><span>public bit: success</span></li>
+        <li><strong>0</strong><span>quantities revealed</span></li>
+      </ul>
+    </div>
+
+    <aside class="hero-card" aria-label="What stays private">
+      <p class="card-kicker">Round 07 · now open</p>
+      <h2>5&nbsp;kg rice sacks</h2>
+      <p class="muted">Supplier: Sunrise Wholesale <span class="tag">demo</span></p>
+      <div class="member-rows" aria-label="Members, quantities encrypted">
+        <div class="member-row"><span>Shop A</span><span class="cipher" aria-label="encrypted">••• sacks</span><span class="pill">encrypted</span></div>
+        <div class="member-row"><span>Shop B</span><span class="cipher" aria-label="encrypted">••• sacks</span><span class="pill">encrypted</span></div>
+        <div class="member-row"><span>Shop C</span><span class="cipher" aria-label="encrypted">••• sacks</span><span class="pill">encrypted</span></div>
+        <div class="member-row"><span>Shop D</span><span class="cipher" aria-label="encrypted">••• sacks</span><span class="pill">encrypted</span></div>
+        <div class="member-row you"><span>You</span><span class="cipher" id="heroYouQty">not joined yet</span><span class="pill pill-lime">your move</span></div>
+      </div>
+      <p class="hero-card-note">
+        The chain stores ciphertext handles, not numbers. Your rivals learn that you joined —
+        never how much you need, or how far your budget stretches.
+      </p>
+    </aside>
+  </section>
+
+  <!-- ── 3-click judge flow ───────────────────────────────── -->
+  <section class="wrap" id="demo">
+    <div class="section-head">
+      <p class="eyebrow">Judge flow · three clicks</p>
+      <h2>Join. Close. <em>Settle net.</em></h2>
+      <p class="muted wide">
+        Everything is prefilled. Click the big button three times and watch what each party
+        can — and cannot — see. Edit the quantity or budget first if you want to break it:
+        set a maximum budget below your share and the whole round refunds instead.
+      </p>
+    </div>
+
+    <ol class="steps" aria-label="Demo progress">
+      <li id="stepDot1" class="active"><span>1</span> Join &amp; encrypt</li>
+      <li id="stepDot2"><span>2</span> Close &amp; compute tier</li>
+      <li id="stepDot3"><span>3</span> Settle net</li>
+    </ol>
+
+    <div class="flow">
+      <!-- Step 1 -->
+      <section class="panel" id="panel1" aria-labelledby="panel1Title">
+        <p class="card-kicker">Click 1 · your private inputs</p>
+        <h3 id="panel1Title">Join the bulk buy</h3>
+
+        <label class="field-label" for="qtyInput">Your quantity <span>sacks of 5&nbsp;kg rice</span></label>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-step="qty:-10" aria-label="Decrease quantity by 10">−</button>
+          <input id="qtyInput" type="number" inputmode="numeric" min="1" max="2000" step="10" value="180">
+          <button type="button" class="step-btn" data-step="qty:10" aria-label="Increase quantity by 10">+</button>
+        </div>
+
+        <label class="field-label" for="budgetInput">Your maximum budget <span>cUSDC, all-in cap</span></label>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-step="budget:-20" aria-label="Decrease maximum budget by 20">−</button>
+          <input id="budgetInput" type="number" inputmode="numeric" min="1" max="100000" step="20" value="800">
+          <button type="button" class="step-btn" data-step="budget:20" aria-label="Increase maximum budget by 20">+</button>
+        </div>
+
+        <dl class="kv">
+          <div><dt>Deposit locked</dt><dd id="depositOut">800 cUSDC</dd></div>
+          <div><dt>Tier you will get</dt><dd>Unknown until close — that is the point</dd></div>
+          <div><dt>Your worst case</dt><dd id="worstOut">Never more than 800 cUSDC</dd></div>
+        </dl>
+
+        <div class="handles" id="handles" hidden>
+          <p class="handles-title">Simulated ciphertext handles <span class="tag">demo</span></p>
+          <code id="handleQty"></code>
+          <code id="handleBudget"></code>
+          <p class="muted small">In the contract these are FHEVM input proofs: <code>externalEuint32</code> values only you can decrypt.</p>
+        </div>
+
+        <button class="btn btn-primary btn-big" id="joinBtn" type="button">1 · Join &amp; encrypt my order</button>
+        <p class="fineprint">Simulated encryption. In production this signs an FHEVM encrypted input and deposits cUSDCMock.</p>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="panel panel-dim" id="panel2" aria-labelledby="panel2Title">
+        <p class="card-kicker">Click 2 · computation on ciphertext</p>
+        <h3 id="panel2Title">Close the round</h3>
+        <p class="muted">
+          The contract adds encrypted quantities, tests the tier thresholds, prices every
+          member, and checks every budget — without decrypting a single input.
+          Only one bit is ever made public: did the round succeed?
+        </p>
+        <ol class="fhe-log" id="fheLog" aria-live="polite">
+          <li data-log>totalQty = Σ qty<sub>i</sub> <span>FHE.add, still encrypted</span></li>
+          <li data-log>tier reached? <span>FHE.ge against 200 / 500 / 1,000</span></li>
+          <li data-log>price = tier price <span>FHE.select, no branch leaks</span></li>
+          <li data-log>your pay = qty × price <span>FHE.mul, encrypted</span></li>
+          <li data-log>everyone within budget? <span>FHE.le + FHE.and</span></li>
+          <li data-log>success → public <span>the only decrypted value</span></li>
+        </ol>
+        <div class="verdict" id="verdict" hidden aria-live="polite"></div>
+        <button class="btn btn-primary btn-big" id="closeBtn" type="button" disabled>2 · Close round &amp; compute tier</button>
+        <p class="fineprint">Simulated FHE. The real path is asynchronous: computation onchain, then a gateway decryption callback for the success bit.</p>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="panel panel-dim" id="panel3" aria-labelledby="panel3Title">
+        <p class="card-kicker">Click 3 · net settlement</p>
+        <h3 id="panel3Title">Settle only the net</h3>
+        <p class="muted">
+          No gross payments, no public amounts. Your deposit covers your encrypted share;
+          the difference comes straight back. If the round failed, the full deposit refunds.
+        </p>
+        <div class="receipt" id="receipt" hidden aria-live="polite">
+          <div class="stamp" id="stamp">Settled net</div>
+          <dl class="kv">
+            <div><dt>Deposit locked</dt><dd id="rDeposit">—</dd></div>
+            <div><dt>You pay (only you see this)</dt><dd id="rPay">—</dd></div>
+            <div><dt>Refunded to you</dt><dd id="rRefund">—</dd></div>
+            <div><dt>Supplier receives</dt><dd id="rSupplier">—</dd></div>
+            <div><dt>Other members</dt><dd>Still encrypted. Always.</dd></div>
+          </dl>
+        </div>
+        <button class="btn btn-primary btn-big" id="settleBtn" type="button" disabled>3 · Settle net</button>
+        <button class="btn btn-ghost btn-big" id="resetBtn" type="button" hidden>Run it again</button>
+        <p class="fineprint">Simulated settlement in cUSDCMock. No transaction hash is shown, because none exists.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ── Tiers ────────────────────────────────────────────── -->
+  <section class="wrap" id="tiers">
+    <div class="section-head">
+      <p class="eyebrow">Public tiers · private orders</p>
+      <h2>The price ladder is public.<br><em>Your place on it is not.</em></h2>
+    </div>
+    <div class="tier-grid">
+      <article class="tier" id="tier1">
+        <p class="tier-name">Tier 1</p>
+        <p class="tier-price">$4.80</p>
+        <p class="muted">per sack at 200+ sacks</p>
+        <p class="tier-note">Below 200 the round fails and every deposit refunds in full.</p>
+      </article>
+      <article class="tier tier-featured" id="tier2">
+        <p class="tier-name">Tier 2</p>
+        <p class="tier-price">$4.20</p>
+        <p class="muted">per sack at 500+ sacks</p>
+        <p class="tier-note">The prefilled demo lands here — you will see the badge, never the total behind it.</p>
+      </article>
+      <article class="tier" id="tier3">
+        <p class="tier-name">Tier 3</p>
+        <p class="tier-price">$3.60</p>
+        <p class="muted">per sack at 1,000+ sacks</p>
+        <p class="tier-note">True wholesale. Retail reference for the same sack: $5.60.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ── Privacy model ────────────────────────────────────── -->
+  <section class="wrap" id="privacy">
+    <div class="section-head">
+      <p class="eyebrow">Privacy model</p>
+      <h2>Who sees what</h2>
+      <p class="muted wide">
+        Confidentiality here is structural, not a promise. Amounts exist onchain only as
+        FHE ciphertexts with per-handle access control; decryption rights are granted
+        handle by handle, never in bulk.
+      </p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">Information</th><th scope="col">You</th><th scope="col">Other members</th><th scope="col">Supplier</th><th scope="col">Public chain</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Your quantity</th><td class="yes">Yes</td><td class="no">Encrypted</td><td class="no">Encrypted</td><td class="no">Ciphertext</td></tr>
+          <tr><th scope="row">Your maximum budget</th><td class="yes">Yes</td><td class="no">Encrypted</td><td class="no">Encrypted</td><td class="no">Ciphertext</td></tr>
+          <tr><th scope="row">What you pay</th><td class="yes">Yes</td><td class="no">Encrypted</td><td class="no">Encrypted</td><td class="no">Ciphertext</td></tr>
+          <tr><th scope="row">Aggregate quantity</th><td class="no">Hidden</td><td class="no">Hidden</td><td class="yes">After success only</td><td class="no">Ciphertext</td></tr>
+          <tr><th scope="row">Tier reached</th><td colspan="4">Public by design — the tier table is the offer</td></tr>
+          <tr><th scope="row">Round success</th><td colspan="4">Public — the single decrypted bit</td></tr>
+          <tr><th scope="row">That you joined</th><td colspan="4">Public — addresses are not hidden</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="how-grid">
+      <article>
+        <h3>Encrypted in</h3>
+        <p>Quantity, budget and deposit arrive as FHEVM encrypted inputs with validity proofs, stored as <code>euint32</code> handles the contract and the member — nobody else — can use.</p>
+      </article>
+      <article>
+        <h3>Computed blind</h3>
+        <p><code>FHE.add</code> totals the round, <code>FHE.ge</code> tests thresholds, <code>FHE.select</code> picks the price, <code>FHE.mul</code> prices each member and <code>FHE.le</code> checks each budget. No division, no oracle, no plaintext.</p>
+      </article>
+      <article>
+        <h3>One bit out</h3>
+        <p>Only <code>success</code> is publicly decrypted, through the gateway callback. On success the supplier is granted the aggregate quantity for fulfilment; each member can decrypt only their own payable and refund.</p>
+      </article>
+      <article>
+        <h3>Settled net</h3>
+        <p>Deposits in confidential ERC-7984 cUSDCMock cover each encrypted share; the surplus refunds. Failure refunds everything. All-or-nothing, pull-based, no partial fills.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ── Wallet / network ─────────────────────────────────── -->
+  <section class="wrap" id="network">
+    <div class="network-card">
+      <div>
+        <p class="eyebrow">Network</p>
+        <h2>BSC testnet, chain 97</h2>
+        <p class="muted wide">
+          The wallet button is a placeholder for the real integration: it asks your wallet for
+          an account and a switch to chain 97, and that is all. This frontend build is not wired
+          to a deployed QuietCart contract yet, so it cannot — and will not — send a transaction.
+          The demo above needs no wallet at all.
+        </p>
+        <p class="wallet-status" id="walletStatus" aria-live="polite">Wallet not connected. Demo mode is fully usable without one.</p>
+      </div>
+      <dl class="kv network-kv">
+        <div><dt>Chain</dt><dd>BNB Smart Chain testnet · 97</dd></div>
+        <div><dt>Settlement token</dt><dd>cUSDCMock (confidential ERC-7984)</dd></div>
+        <div>
+          <dt>Token contract</dt>
+          <dd class="addr-row">
+            <code id="tokenAddr">0xbD875FBC6048461f703691793049Da082CeF9e78</code>
+            <button class="btn btn-ghost btn-copy" id="copyBtn" type="button">Copy</button>
+          </dd>
+        </div>
+        <div><dt>QuietCart contract</dt><dd>Not wired in this frontend build</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ── Limits ───────────────────────────────────────────── -->
+  <section class="wrap" id="limits">
+    <div class="section-head">
+      <p class="eyebrow">Honest limits</p>
+      <h2>What this does not hide</h2>
+    </div>
+    <div class="limits-grid">
+      <article><h3>Membership is public</h3><p>Addresses, join timing and round participation are visible. QuietCart hides amounts, not presence.</p></article>
+      <article><h3>The tier leaks a range</h3><p>A public tier tells observers the aggregate fell in a band, and the supplier learns the exact aggregate after a successful round — fulfilment requires it.</p></article>
+      <article><h3>Small groups infer</h3><p>With few members, side knowledge can narrow down a rival's order. This is confidentiality against the chain, not against collusion.</p></article>
+      <article><h3>Scope is deliberately small</h3><p>One supplier, one round, up to ten members, all-or-nothing. No shipping, disputes, partial fills or live funds; testnet mock token only, unaudited.</p></article>
+      <article><h3>Decryption is asynchronous</h3><p>The success bit arrives via gateway callback, so the real interface must handle waiting states this simulation compresses into a click.</p></article>
+      <article><h3>This page is a simulation</h3><p>Handles, computation and settlement here are labelled demo throughout. Nothing on this page is a real ciphertext, balance or transaction.</p></article>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <p><strong>QuietCart.</strong> Buy together. Reveal nothing.</p>
+  <p class="muted">Built for the BNB Chain privacy hackathon with Zama FHE. Demo mode is simulated; settlement token cUSDCMock on BSC testnet (chain 97). Testnet only — no live funds.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
