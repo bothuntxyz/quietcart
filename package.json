@@ -1,0 +1,24 @@
+{
+  "name": "quietcart",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QuietCart - confidential group bulk buying for warungs and farmers (Zama FHEVM, BSC testnet)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:bsc-testnet": "hardhat run scripts/deploy.ts --network bscTestnet"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@fhevm/hardhat-plugin-v3": "0.14.2",
+    "@fhevm/sdk": "0.14.10",
+    "@fhevm/solidity": "0.14.9",
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "3.0.0",
+    "hardhat": "3.25.0",
+    "viem": "2.58.14"
+  }
+}
